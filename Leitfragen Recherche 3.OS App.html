@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recherche-Training | Kalter Krieg</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --c-dark: #0D1B2A;
+    --c-mid: #1B3A5C;
+    --c-cyan: #4FC3F7;
+    --c-orange: #F4A261;
+    --c-green: #27AE60;
+    --c-red: #E74C3C;
+    --c-surface: #FFFFFF;
+    --c-bg: #F4F7FA;
+    --c-border: #D8E2ED;
+    --c-text: #0D1B2A;
+    --c-muted: #5A6E82;
+    --r-md: 8px;
+    --r-lg: 14px;
+    --r-xl: 20px;
+    --shadow: 0 2px 12px rgba(13,27,42,0.08);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --c-surface: #1A2535;
+      --c-bg: #111C2A;
+      --c-border: #2A3D55;
+      --c-text: #E8F0F8;
+      --c-muted: #7A90A8;
+      --shadow: 0 2px 12px rgba(0,0,0,0.3);
+    }
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--c-bg);
+    color: var(--c-text);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--c-dark);
+    padding: 18px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.25);
+  }
+  .header-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #fff;
+    letter-spacing: -0.2px;
+  }
+  .header-sub {
+    font-size: 12px;
+    color: var(--c-cyan);
+    margin-top: 2px;
+  }
+  .header-badge {
+    background: rgba(79,195,247,0.15);
+    border: 1px solid rgba(79,195,247,0.35);
+    color: var(--c-cyan);
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+
+  /* ── NAV ── */
+  .nav-wrap {
+    background: var(--c-surface);
+    border-bottom: 1px solid var(--c-border);
+    padding: 0 24px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  nav {
+    display: flex;
+    gap: 0;
+    max-width: 760px;
+    margin: 0 auto;
+  }
+  .nav-btn {
+    padding: 14px 18px;
+    font-size: 13px;
+    font-weight: 500;
+    border: none;
+    background: none;
+    color: var(--c-muted);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: all 0.15s;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .nav-btn:hover:not(:disabled) { color: var(--c-text); }
+  .nav-btn.active { color: var(--c-cyan); border-bottom-color: var(--c-cyan); }
+  .nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .nav-dot {
+    width: 18px; height: 18px; border-radius: 50%;
+    background: var(--c-bg); border: 1.5px solid var(--c-border);
+    font-size: 10px; display: inline-flex; align-items: center; justify-content: center;
+    font-weight: 600;
+  }
+  .nav-btn.active .nav-dot { background: var(--c-cyan); border-color: var(--c-cyan); color: var(--c-dark); }
+  .nav-btn.done .nav-dot { background: var(--c-green); border-color: var(--c-green); color: #fff; }
+  .nav-btn.done { color: var(--c-text); }
+
+  /* ── MAIN ── */
+  main {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 28px 20px 60px;
+  }
+
+  /* ── SCREENS ── */
+  .screen { display: none; }
+  .screen.active { display: block; animation: fadein 0.2s ease; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  /* ── TYPOGRAPHY ── */
+  .page-title { font-size: 22px; font-weight: 700; color: var(--c-text); margin-bottom: 4px; }
+  .page-sub { font-size: 14px; color: var(--c-muted); margin-bottom: 24px; line-height: 1.6; }
+  h3 { font-size: 15px; font-weight: 600; color: var(--c-text); margin-bottom: 8px; }
+  p { font-size: 14px; line-height: 1.7; color: var(--c-muted); }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--c-surface);
+    border: 1px solid var(--c-border);
+    border-radius: var(--r-lg);
+    padding: 18px 20px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+  .card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  @media (max-width: 520px) { .card-grid { grid-template-columns: 1fr; } }
+
+  /* ── FORM ELEMENTS ── */
+  textarea, input[type=text], select {
+    width: 100%;
+    padding: 10px 13px;
+    font-size: 14px;
+    line-height: 1.6;
+    border: 1.5px solid var(--c-border);
+    border-radius: var(--r-md);
+    background: var(--c-bg);
+    color: var(--c-text);
+    font-family: inherit;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    outline: none;
+    resize: vertical;
+  }
+  textarea:focus, input[type=text]:focus, select:focus {
+    border-color: var(--c-cyan);
+    box-shadow: 0 0 0 3px rgba(79,195,247,0.15);
+  }
+  label { font-size: 12px; color: var(--c-muted); font-weight: 500; display: block; margin-bottom: 5px; }
+
+  /* ── BUTTONS ── */
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 9px 18px; font-size: 13px; font-weight: 600;
+    border-radius: var(--r-md); cursor: pointer;
+    border: 1.5px solid var(--c-border);
+    background: var(--c-surface); color: var(--c-text);
+    transition: all 0.15s; white-space: nowrap;
+    text-decoration: none;
+  }
+  .btn:hover:not(:disabled) { background: var(--c-bg); border-color: #a0b4c8; }
+  .btn:active:not(:disabled) { transform: scale(0.98); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn.primary { background: var(--c-dark); color: #fff; border-color: var(--c-dark); }
+  .btn.primary:hover:not(:disabled) { background: #1B3A5C; border-color: #1B3A5C; }
+  .btn.success { background: var(--c-green); color: #fff; border-color: var(--c-green); }
+  .btn.cyan { background: var(--c-cyan); color: var(--c-dark); border-color: var(--c-cyan); font-weight: 700; }
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn-row.right { justify-content: flex-end; }
+
+  /* ── TAGS ── */
+  .tag {
+    display: inline-block; padding: 5px 13px; font-size: 13px;
+    border-radius: 20px; border: 1.5px solid var(--c-border);
+    background: var(--c-surface); color: var(--c-muted);
+    cursor: pointer; transition: all 0.15s; user-select: none;
+  }
+  .tag:hover { border-color: var(--c-cyan); color: var(--c-text); }
+  .tag.selected { background: #0D1B2A; color: var(--c-cyan); border-color: var(--c-cyan); font-weight: 600; }
+  .tag-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 16px; }
+
+  /* ── FEEDBACK BOXES ── */
+  .feedback {
+    padding: 13px 16px; border-radius: var(--r-md);
+    margin-top: 12px; font-size: 13px; line-height: 1.7;
+    border: 1.5px solid;
+  }
+  .feedback.loading { background: var(--c-bg); border-color: var(--c-border); color: var(--c-muted); font-style: italic; }
+  .feedback.good { background: #EAF7F0; border-color: #68D391; color: #1A5E36; }
+  .feedback.warn { background: #FFF8EC; border-color: #F6C05C; color: #7A4500; }
+  .feedback.bad  { background: #FEECEC; border-color: #FC8181; color: #6B2020; }
+
+  @media (prefers-color-scheme: dark) {
+    .feedback.good { background: #0D2E1E; border-color: #27AE60; color: #6EE7A0; }
+    .feedback.warn { background: #2A1E00; border-color: #F6AD55; color: #FBD38D; }
+    .feedback.bad  { background: #2A0D0D; border-color: #E74C3C; color: #FCA5A5; }
+  }
+
+  /* ── PROGRESS ── */
+  .progress-bar-wrap { background: var(--c-border); border-radius: 8px; height: 6px; margin-bottom: 20px; overflow: hidden; }
+  .progress-bar { height: 100%; background: linear-gradient(90deg, var(--c-cyan), #81D4FA); border-radius: 8px; transition: width 0.4s; }
+
+  /* ── LQ ITEMS ── */
+  .lq-item {
+    display: flex; gap: 12px; align-items: flex-start;
+    padding: 11px 14px; border-radius: var(--r-md);
+    background: var(--c-bg); margin-bottom: 8px;
+    border: 1px solid var(--c-border);
+  }
+  .lq-num {
+    min-width: 26px; height: 26px; border-radius: 50%;
+    background: var(--c-mid); color: var(--c-cyan);
+    font-size: 12px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .lq-text { font-size: 13px; color: var(--c-text); line-height: 1.55; flex: 1; }
+  .lq-del { background: none; border: none; cursor: pointer; color: var(--c-muted); font-size: 18px; padding: 0 4px; line-height: 1; opacity: 0.6; }
+  .lq-del:hover { opacity: 1; color: var(--c-red); }
+
+  /* ── SOURCE ITEMS ── */
+  .src-item {
+    display: flex; gap: 12px; align-items: flex-start;
+    padding: 11px 14px; border-radius: var(--r-md);
+    background: var(--c-bg); margin-bottom: 8px;
+    border: 1px solid var(--c-border);
+  }
+  .src-icon {
+    width: 34px; height: 34px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 17px; flex-shrink: 0;
+  }
+
+  /* ── QUIZ ── */
+  .quiz-opt {
+    width: 100%; text-align: left; padding: 11px 16px; font-size: 14px;
+    border-radius: var(--r-md); border: 1.5px solid var(--c-border);
+    background: var(--c-surface); color: var(--c-text); cursor: pointer;
+    margin-bottom: 8px; transition: all 0.15s; line-height: 1.5; font-family: inherit;
+    display: block;
+  }
+  .quiz-opt:hover:not(:disabled) { border-color: var(--c-cyan); background: var(--c-bg); }
+  .quiz-opt.correct { background: #EAF7F0; border-color: #27AE60; color: #1A5E36; font-weight: 600; }
+  .quiz-opt.wrong   { background: #FEECEC; border-color: #E74C3C; color: #6B2020; }
+  .quiz-opt:disabled { cursor: default; }
+
+  @media (prefers-color-scheme: dark) {
+    .quiz-opt.correct { background: #0D2E1E; border-color: #27AE60; color: #6EE7A0; }
+    .quiz-opt.wrong   { background: #2A0D0D; border-color: #E74C3C; color: #FCA5A5; }
+  }
+
+  /* ── BADGES ── */
+  .badge {
+    display: inline-block; padding: 3px 10px; font-size: 12px;
+    border-radius: 12px; font-weight: 600;
+  }
+  .badge-blue   { background: #EBF5FE; color: #1565C0; }
+  .badge-green  { background: #EAF7F0; color: #1A5E36; }
+  .badge-orange { background: #FFF8EC; color: #7A4500; }
+  .badge-red    { background: #FEECEC; color: #6B2020; }
+
+  @media (prefers-color-scheme: dark) {
+    .badge-blue   { background: #0D1F3C; color: #90CAF9; }
+    .badge-green  { background: #0D2E1E; color: #6EE7A0; }
+    .badge-orange { background: #2A1E00; color: #FBD38D; }
+    .badge-red    { background: #2A0D0D; color: #FCA5A5; }
+  }
+
+  /* ── STEPS INDICATOR ── */
+  .steps { display: flex; align-items: center; gap: 6px; margin-bottom: 20px; }
+  .step-dot {
+    width: 30px; height: 30px; border-radius: 50%; font-size: 12px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    border: 2px solid var(--c-border); background: var(--c-bg); color: var(--c-muted);
+    transition: all 0.2s;
+  }
+  .step-dot.active { border-color: var(--c-cyan); background: var(--c-mid); color: var(--c-cyan); }
+  .step-dot.done   { border-color: var(--c-green); background: var(--c-green); color: #fff; }
+  .step-line { flex: 1; height: 2px; background: var(--c-border); border-radius: 2px; }
+
+  /* ── DIVIDER ── */
+  hr { border: none; border-top: 1px solid var(--c-border); margin: 18px 0; }
+
+  /* ── SPINNER ── */
+  .spin {
+    display: inline-block; width: 14px; height: 14px;
+    border: 2px solid var(--c-border); border-top-color: var(--c-cyan);
+    border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── STARS ── */
+  .stars { font-size: 28px; letter-spacing: 4px; }
+
+  /* ── INFO BOX ── */
+  .info-box {
+    background: rgba(79,195,247,0.07); border: 1px solid rgba(79,195,247,0.25);
+    border-radius: var(--r-md); padding: 12px 16px; font-size: 13px;
+    color: var(--c-muted); line-height: 1.6;
+  }
+
+  /* ── SCORE BAR ── */
+  .score-wrap { background: var(--c-border); border-radius: 8px; height: 10px; overflow: hidden; margin: 10px 0 6px; }
+  .score-bar  { height: 100%; border-radius: 8px; transition: width 0.6s cubic-bezier(.4,0,.2,1); }
+
+  /* ── SECTION HEADER ── */
+  .section-hd {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 18px;
+  }
+  .section-icon {
+    width: 38px; height: 38px; border-radius: 10px; background: var(--c-mid);
+    display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;
+  }
+  .section-hd h2 { font-size: 20px; font-weight: 700; }
+  .section-hd p  { font-size: 13px; color: var(--c-muted); margin-top: 1px; }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center; font-size: 11px; color: var(--c-muted);
+    padding: 16px; border-top: 1px solid var(--c-border);
+    margin-top: 40px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="header-title">Recherche-Training</div>
+    <div class="header-sub">Kalter Krieg — Leitfragen & Quellen</div>
+  </div>
+  <div class="header-badge">3. Sekundarstufe</div>
+</header>
+
+<div class="nav-wrap">
+  <nav>
+    <button class="nav-btn active" onclick="showScreen('thema')" id="nav-thema">
+      <span class="nav-dot" id="dot-thema">1</span> Thema
+    </button>
+    <button class="nav-btn" onclick="showScreen('leitfragen')" id="nav-leitfragen" disabled>
+      <span class="nav-dot" id="dot-leitfragen">2</span> Leitfragen
+    </button>
+    <button class="nav-btn" onclick="showScreen('quellen')" id="nav-quellen" disabled>
+      <span class="nav-dot" id="dot-quellen">3</span> Quellen
+    </button>
+    <button class="nav-btn" onclick="showScreen('quiz')" id="nav-quiz" disabled>
+      <span class="nav-dot" id="dot-quiz">4</span> Quiz
+    </button>
+    <button class="nav-btn" onclick="showScreen('fazit')" id="nav-fazit" disabled>
+      <span class="nav-dot" id="dot-fazit">5</span> Fazit
+    </button>
+  </nav>
+</div>
+
+<main>
+
+  <!-- ══ SCREEN 1: THEMA ══════════════════════════════════════════════════ -->
+  <div class="screen active" id="screen-thema">
+    <div class="section-hd">
+      <div class="section-icon">🗺️</div>
+      <div><h2>Wähle dein Thema</h2><p>Klick auf ein Thema oder gib ein eigenes ein</p></div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:10px;">Themen aus dem Kalten Krieg</h3>
+      <div class="tag-row" id="thema-tags">
+        <span class="tag" onclick="selectThema(this,'Vietnamkrieg')">Vietnamkrieg</span>
+        <span class="tag" onclick="selectThema(this,'Koreakrieg')">Koreakrieg</span>
+        <span class="tag" onclick="selectThema(this,'Kubakrise')">Kubakrise</span>
+        <span class="tag" onclick="selectThema(this,'Berliner Mauer')">Berliner Mauer</span>
+        <span class="tag" onclick="selectThema(this,'Wettrüsten und Atomwaffen')">Wettrüsten / Atomwaffen</span>
+        <span class="tag" onclick="selectThema(this,'Marshall-Plan')">Marshall-Plan</span>
+        <span class="tag" onclick="selectThema(this,'Sputnik und Weltraumrennen')">Sputnik / Weltraumrennen</span>
+        <span class="tag" onclick="selectThema(this,'Kalter Krieg in der Schweiz')">Kalter Krieg in der Schweiz</span>
+        <span class="tag" onclick="selectThema(this,'NATO und Warschauer Pakt')">NATO und Warschauer Pakt</span>
+        <span class="tag" onclick="selectThema(this,'CIA-Operationen im Kalten Krieg')">CIA-Operationen</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <label>Oder eigenes Thema eingeben:</label>
+      <input type="text" id="thema-custom" placeholder="z.B. «Propaganda im Kalten Krieg»" oninput="syncCustom(this.value)" />
+    </div>
+
+    <div class="card" id="thema-preview" style="display:none; background: rgba(27,58,92,0.08); border-color: rgba(79,195,247,0.3);">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-size:13px; color:var(--c-muted); font-weight:500;">Gewähltes Thema:</span>
+        <span class="badge badge-blue" id="thema-label">–</span>
+      </div>
+    </div>
+
+    <div class="btn-row right" style="margin-top:8px;">
+      <button class="btn primary" id="btn-thema" onclick="goTo('leitfragen')" disabled>
+        Weiter zu Leitfragen →
+      </button>
+    </div>
+  </div>
+
+  <!-- ══ SCREEN 2: LEITFRAGEN ═════════════════════════════════════════════ -->
+  <div class="screen" id="screen-leitfragen">
+    <div class="section-hd">
+      <div class="section-icon">❓</div>
+      <div><h2>Leitfragen entwickeln</h2><p>Formuliere mindestens 3 Leitfragen zu deinem Thema</p></div>
+    </div>
+
+    <div class="steps" id="lq-steps">
+      <div class="step-dot active" id="step-1">1</div>
+      <div class="step-line"></div>
+      <div class="step-dot" id="step-2">2</div>
+      <div class="step-line"></div>
+      <div class="step-dot" id="step-3">3</div>
+      <div class="step-line"></div>
+      <div class="step-dot" id="step-4">4</div>
+      <div class="step-line"></div>
+      <div class="step-dot" id="step-5">5</div>
+    </div>
+
+    <div class="card-grid">
+      <div class="card" style="margin:0;">
+        <h3 style="margin-bottom:8px;">W-Frage als Starthilfe</h3>
+        <div class="tag-row" id="wfrage-tags" style="margin:0;">
+          <span class="tag" onclick="selectW(this,'Wer?')">Wer?</span>
+          <span class="tag" onclick="selectW(this,'Was?')">Was?</span>
+          <span class="tag" onclick="selectW(this,'Wann?')">Wann?</span>
+          <span class="tag" onclick="selectW(this,'Wo?')">Wo?</span>
+          <span class="tag" onclick="selectW(this,'Warum?')">Warum?</span>
+          <span class="tag" onclick="selectW(this,'Wie?')">Wie?</span>
+          <span class="tag" onclick="selectW(this,'Was folgte?')">Was folgte?</span>
+        </div>
+      </div>
+      <div class="info-box" style="margin:0; display:flex; flex-direction:column; justify-content:center;">
+        <strong style="font-size:13px; color:var(--c-text); display:block; margin-bottom:5px;">💡 Was ist eine gute Leitfrage?</strong>
+        Sie ist <strong>offen</strong> — nicht mit Ja/Nein beantwortbar.<br>
+        Sie ist <strong>bedeutsam</strong> — nicht trivial.<br>
+        Sie lädt zum <strong>Nachdenken</strong> ein.
+      </div>
+    </div>
+
+    <div class="card">
+      <label>Meine Leitfrage <span id="lq-counter" style="color:var(--c-cyan);font-weight:700;">#1</span>:</label>
+      <textarea id="lq-input" rows="2" placeholder="z.B. «Warum griffen die USA militärisch in Vietnam ein?»"></textarea>
+      <div class="btn-row" style="margin-top:12px;">
+        <button class="btn" id="btn-feedback-lq" onclick="feedbackLeitfrage()">
+          <span class="spin" id="spin-lq" style="display:none;"></span> KI-Feedback
+        </button>
+        <button class="btn primary" id="btn-add-lq" onclick="addLeitfrage()">Speichern ✓</button>
+      </div>
+      <div id="lq-feedback" style="display:none;"></div>
+    </div>
+
+    <div id="lq-list"></div>
+
+    <div class="btn-row right">
+      <button class="btn" onclick="showScreen('thema')">← Zurück</button>
+      <button class="btn primary" id="btn-to-quellen" onclick="goTo('quellen')" disabled>
+        Weiter zu Quellen →
+      </button>
+    </div>
+  </div>
+
+  <!-- ══ SCREEN 3: QUELLEN ════════════════════════════════════════════════ -->
+  <div class="screen" id="screen-quellen">
+    <div class="section-hd">
+      <div class="section-icon">🔍</div>
+      <div><h2>Quellen suchen & bewerten</h2><p>Erfasse mindestens 2 Quellen und beurteile sie</p></div>
+    </div>
+
+    <div class="card">
+      <div class="card-grid" style="margin-bottom:12px;">
+        <div>
+          <label>Quellenname / Website</label>
+          <input type="text" id="src-name" placeholder="z.B. bpb.de – Kalter Krieg" />
+        </div>
+        <div>
+          <label>Quellentyp</label>
+          <select id="src-type">
+            <option>Bildungsportal</option>
+            <option>Nachrichtenmedium</option>
+            <option>Lexikon / Enzyklopädie</option>
+            <option>Dokumentarfilm</option>
+            <option>Zeitzeugen-Interview</option>
+            <option>Wikipedia</option>
+            <option>KI-Tool (z.B. ChatGPT)</option>
+            <option>Blog / Forum</option>
+          </select>
+        </div>
+      </div>
+      <div class="card-grid" style="margin-bottom:14px;">
+        <div>
+          <label>Wer steht dahinter?</label>
+          <select id="src-who">
+            <option>Öffentliche Institution</option>
+            <option>Fachperson / Historiker</option>
+            <option>Journalistin / Journalist</option>
+            <option>Privatperson / anonym</option>
+            <option>KI / unklar</option>
+          </select>
+        </div>
+        <div>
+          <label>Ziel der Quelle?</label>
+          <select id="src-goal">
+            <option>Informieren / Bildung</option>
+            <option>Überzeugen / Meinungsbildung</option>
+            <option>Propaganda</option>
+            <option>Unterhalten</option>
+            <option>Unklar</option>
+          </select>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn" onclick="bewerteSrc()">
+          <span class="spin" id="spin-src" style="display:none;"></span> KI-Bewertung
+        </button>
+        <button class="btn primary" onclick="addSrc()">Quelle speichern ✓</button>
+      </div>
+      <div id="src-feedback" style="display:none;"></div>
+    </div>
+
+    <div id="src-list"></div>
+
+    <div class="card" style="background:var(--c-bg);">
+      <h3 style="margin-bottom:10px;">Empfohlene Quellen zum Kalten Krieg</h3>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:13px;">
+        <a href="https://www.bpb.de/themen/kriege-konflikte/kalter-krieg/" target="_blank" style="color:var(--c-cyan);">📚 bpb.de – Kalter Krieg</a>
+        <a href="https://www.dhm.de/lemo/kapitel/kalter-krieg.html" target="_blank" style="color:var(--c-cyan);">🏛️ LeMO – Deutsches Historisches Museum</a>
+        <a href="https://www.srf.ch/news/schweiz/der-kalte-krieg" target="_blank" style="color:var(--c-cyan);">🇨🇭 SRF – Kalter Krieg</a>
+        <a href="https://www.britannica.com/event/Cold-War" target="_blank" style="color:var(--c-cyan);">🌐 britannica.com (Englisch)</a>
+        <a href="https://www.bbc.co.uk/history/coldwar" target="_blank" style="color:var(--c-cyan);">📺 BBC History – Cold War</a>
+        <a href="https://www.arte.tv/de/videos/history/" target="_blank" style="color:var(--c-cyan);">🎬 Arte – Dokumentationen</a>
+      </div>
+    </div>
+
+    <div class="btn-row right">
+      <button class="btn" onclick="showScreen('leitfragen')">← Zurück</button>
+      <button class="btn primary" id="btn-to-quiz" onclick="goTo('quiz')" disabled>
+        Weiter zum Quiz →
+      </button>
+    </div>
+  </div>
+
+  <!-- ══ SCREEN 4: QUIZ ═══════════════════════════════════════════════════ -->
+  <div class="screen" id="screen-quiz">
+    <div class="section-hd">
+      <div class="section-icon">🎯</div>
+      <div><h2>Wissens-Quiz</h2><p>5 Fragen zu Leitfragen und Quellenarbeit</p></div>
+    </div>
+    <div id="quiz-container"></div>
+  </div>
+
+  <!-- ══ SCREEN 5: FAZIT ══════════════════════════════════════════════════ -->
+  <div class="screen" id="screen-fazit">
+    <div class="section-hd">
+      <div class="section-icon">🏆</div>
+      <div><h2>Dein Fazit</h2><p>Zusammenfassung deiner Arbeit</p></div>
+    </div>
+    <div id="fazit-content"></div>
+  </div>
+
+</main>
+
+<footer>
+  Recherche-Training | Kalter Krieg | 3. Sekundarstufe
+</footer>
+
+<script>
+const state = {
+  thema: '',
+  leitfragen: [],
+  quellen: [],
+  quizScore: 0,
+  quizQ: 0
+};
+
+const QUIZ = [
+  {
+    q: 'Welche der folgenden Fragen ist eine gute Leitfrage?',
+    opts: [
+      'Hat der Vietnamkrieg stattgefunden?',
+      'Welche Interessen verfolgten die USA im Vietnamkrieg – und weshalb scheiterten sie?',
+      'Wer hat den Kalten Krieg gewonnen?',
+      'Gab es Spione im Kalten Krieg?'
+    ],
+    correct: 1,
+    explain: 'Diese Frage ist offen, analysierend und lässt mehrere Perspektiven zu. Die anderen sind Ja/Nein-Fragen oder haben zu einfache Antworten.'
+  },
+  {
+    q: 'Du findest einen Artikel auf einem Blog ohne Autorenangabe. Was tust du?',
+    opts: [
+      'Ich verwende ihn – er steht ja im Internet, also stimmt es.',
+      'Ich überprüfe die Information mit einer zweiten, verlässlichen Quelle.',
+      'Ich frage ChatGPT, ob es stimmt.',
+      'Ich lasse das Thema weg.'
+    ],
+    correct: 1,
+    explain: 'Anonyme Quellen immer mit einer zweiten, geprüften Quelle vergleichen. ChatGPT ist selbst keine verlässliche Primärquelle für historische Fakten.'
+  },
+  {
+    q: 'Welche Website gilt als besonders verlässlich für historische Themen auf Deutsch?',
+    opts: [
+      'Wikipedia (allein, ohne weitere Prüfung)',
+      'Ein privater YouTube-Kanal ohne Quellenangaben',
+      'bpb.de – Bundeszentrale für politische Bildung',
+      'Ein beliebiges Diskussionsforum'
+    ],
+    correct: 2,
+    explain: 'Die bpb.de wird von einer staatlichen Institution betrieben, hat klare Autorenschaft und wissenschaftliche Prüfung. Wikipedia ist ein guter Einstieg, aber nicht als einzige Quelle nutzbar.'
+  },
+  {
+    q: 'Wie viele Leitfragen empfehlen sich für ein 5–10-minütiges Referat?',
+    opts: [
+      '1 – damit man sich voll darauf konzentrieren kann',
+      '10 oder mehr – um alle Aspekte abzudecken',
+      '3 bis 5 – fokussiert und zusammenhängend',
+      'So viele wie möglich'
+    ],
+    correct: 2,
+    explain: '3–5 Fragen geben genug Struktur, ohne zu viel Stoff zu produzieren. Zu viele Fragen führen zu oberflächlichen Antworten.'
+  },
+  {
+    q: 'Was ist der wichtigste Unterschied zwischen einer schwachen und einer starken Leitfrage?',
+    opts: [
+      'Starke Fragen sind immer länger.',
+      'Starke Fragen beginnen immer mit «Warum».',
+      'Starke Fragen sind offen und laden zum Nachdenken ein – nicht mit Ja/Nein beantwortbar.',
+      'Starke Fragen haben eine einzige, klar richtige Antwort.'
+    ],
+    correct: 2,
+    explain: 'Offenheit ist entscheidend: eine Leitfrage soll Analyse und Interpretation ermöglichen, nicht nur Fakten abfragen.'
+  }
+];
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  document.getElementById('nav-' + id).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function markDone(step) {
+  const btn = document.getElementById('nav-' + step);
+  const dot = document.getElementById('dot-' + step);
+  btn.classList.add('done');
+  dot.textContent = '✓';
+}
+
+function goTo(id) {
+  document.getElementById('nav-' + id).disabled = false;
+  if (id === 'quiz') { state.quizQ = 0; state.quizScore = 0; renderQuiz(); }
+  showScreen(id);
+}
+
+/* ── THEMA ── */
+function selectThema(el, val) {
+  document.querySelectorAll('#thema-tags .tag').forEach(t => t.classList.remove('selected'));
+  el.classList.add('selected');
+  state.thema = val;
+  document.getElementById('thema-custom').value = '';
+  updateThemaPreview();
+}
+
+function syncCustom(val) {
+  document.querySelectorAll('#thema-tags .tag').forEach(t => t.classList.remove('selected'));
+  state.thema = val.trim();
+  updateThemaPreview();
+}
+
+function updateThemaPreview() {
+  const p = document.getElementById('thema-preview');
+  const l = document.getElementById('thema-label');
+  const btn = document.getElementById('btn-thema');
+  if (state.thema) {
+    p.style.display = 'block';
+    l.textContent = state.thema;
+    btn.disabled = false;
+  } else {
+    p.style.display = 'none';
+    btn.disabled = true;
+  }
+}
+
+/* ── LEITFRAGEN ── */
+function selectW(el, val) {
+  document.querySelectorAll('#wfrage-tags .tag').forEach(t => t.classList.remove('selected'));
+  el.classList.add('selected');
+  const inp = document.getElementById('lq-input');
+  if (!inp.value.trim().startsWith(val.replace('?', ''))) inp.value = val + ' ';
+  inp.focus();
+}
+
+async function feedbackLeitfrage() {
+  const q = document.getElementById('lq-input').value.trim();
+  if (!q) return;
+  const spin = document.getElementById('spin-lq');
+  const btn = document.getElementById('btn-feedback-lq');
+  spin.style.display = 'inline-block';
+  btn.disabled = true;
+  const box = document.getElementById('lq-feedback');
+  box.style.display = 'block';
+  box.className = 'feedback loading';
+  box.textContent = 'KI analysiert deine Leitfrage…';
+  const prompt = `Du bist ein Geschichtslehrer in der Schweiz (3. Sekundarstufe, Oberstufe).
+Beurteile diese Leitfrage zum Thema "${state.thema}":
+"${q}"
+Prüfe kurz: Ist sie offen (nicht Ja/Nein)? Bedeutsam? Beantwortbar mit Quellen?
+Gib direktes, konstruktives Feedback auf Deutsch. Beginne mit ✅ wenn gut, ⚠️ wenn verbesserbar, ❌ wenn schwach.
+Max. 55 Wörter. Wenn nicht gut: Schreib einen konkreten Verbesserungsvorschlag.`;
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const d = await r.json();
+    const txt = d.content?.[0]?.text || 'Kein Feedback erhalten.';
+    const cls = txt.startsWith('✅') ? 'good' : txt.startsWith('⚠️') ? 'warn' : 'bad';
+    box.className = 'feedback ' + cls;
+    box.textContent = txt;
+  } catch(e) {
+    box.className = 'feedback warn';
+    box.textContent = '⚠️ Feedback konnte nicht geladen werden. Bitte Internetverbindung prüfen.';
+  } finally {
+    spin.style.display = 'none';
+    btn.disabled = false;
+  }
+}
+
+function addLeitfrage() {
+  const q = document.getElementById('lq-input').value.trim();
+  if (!q || state.leitfragen.length >= 5) return;
+  state.leitfragen.push(q);
+  renderLQList();
+  document.getElementById('lq-input').value = '';
+  document.getElementById('lq-feedback').style.display = 'none';
+  document.querySelectorAll('#wfrage-tags .tag').forEach(t => t.classList.remove('selected'));
+  const next = state.leitfragen.length + 1;
+  document.getElementById('lq-counter').textContent = '#' + Math.min(next, 5);
+  updateLQSteps();
+  if (state.leitfragen.length >= 3) document.getElementById('btn-to-quellen').disabled = false;
+  if (state.leitfragen.length >= 5) document.getElementById('btn-add-lq').disabled = true;
+}
+
+function renderLQList() {
+  const el = document.getElementById('lq-list');
+  el.innerHTML = state.leitfragen.map((q, i) => `
+    <div class="lq-item">
+      <div class="lq-num">${i + 1}</div>
+      <div class="lq-text">${escHtml(q)}</div>
+      <button class="lq-del" onclick="deleteLQ(${i})">×</button>
+    </div>`).join('');
+}
+
+function deleteLQ(i) {
+  state.leitfragen.splice(i, 1);
+  renderLQList();
+  const next = state.leitfragen.length + 1;
+  document.getElementById('lq-counter').textContent = '#' + Math.min(next, 5);
+  document.getElementById('btn-add-lq').disabled = false;
+  updateLQSteps();
+  if (state.leitfragen.length < 3) document.getElementById('btn-to-quellen').disabled = true;
+}
+
+function updateLQSteps() {
+  for (let i = 1; i <= 5; i++) {
+    const el = document.getElementById('step-' + i);
+    if (!el) continue;
+    if (i <= state.leitfragen.length) { el.className = 'step-dot done'; el.textContent = '✓'; }
+    else if (i === state.leitfragen.length + 1) { el.className = 'step-dot active'; el.textContent = i; }
+    else { el.className = 'step-dot'; el.textContent = i; }
+  }
+}
+
+/* ── QUELLEN ── */
+async function bewerteSrc() {
+  const name = document.getElementById('src-name').value.trim();
+  if (!name) return;
+  const type = document.getElementById('src-type').value;
+  const who  = document.getElementById('src-who').value;
+  const goal = document.getElementById('src-goal').value;
+  const spin = document.getElementById('spin-src');
+  spin.style.display = 'inline-block';
+  const box = document.getElementById('src-feedback');
+  box.style.display = 'block';
+  box.className = 'feedback loading';
+  box.textContent = 'Quelle wird bewertet…';
+  const prompt = `Du bist ein Geschichtslehrer (3. Sek, Schweiz).
+Beurteile diese Quelle für ein Referat zum Thema "${state.thema}":
+Quelle: "${name}", Typ: ${type}, Wer steht dahinter: ${who}, Ziel: ${goal}.
+2 kurze Sätze auf Deutsch: Eignung + was zu beachten ist.
+Beginne mit ✅ wenn geeignet, ⚠️ wenn Vorsicht, ❌ wenn ungeeignet. Max. 50 Wörter.`;
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const d = await r.json();
+    const txt = d.content?.[0]?.text || '';
+    const cls = txt.startsWith('✅') ? 'good' : txt.startsWith('⚠️') ? 'warn' : 'bad';
+    box.className = 'feedback ' + cls;
+    box.textContent = txt;
+  } catch(e) {
+    box.className = 'feedback warn';
+    box.textContent = '⚠️ Bewertung nicht verfügbar. Bitte Internetverbindung prüfen.';
+  } finally {
+    spin.style.display = 'none';
+  }
+}
+
+function addSrc() {
+  const name = document.getElementById('src-name').value.trim();
+  if (!name || state.quellen.length >= 6) return;
+  state.quellen.push({
+    name,
+    type: document.getElementById('src-type').value,
+    who:  document.getElementById('src-who').value,
+    goal: document.getElementById('src-goal').value
+  });
+  renderSrcList();
+  document.getElementById('src-name').value = '';
+  document.getElementById('src-feedback').style.display = 'none';
+  if (state.quellen.length >= 2) document.getElementById('btn-to-quiz').disabled = false;
+}
+
+function renderSrcList() {
+  const icons = {
+    'Bildungsportal': '📚', 'Nachrichtenmedium': '📰', 'Lexikon / Enzyklopädie': '📖',
+    'Dokumentarfilm': '🎬', 'Zeitzeugen-Interview': '🎤', 'Wikipedia': '🌐',
+    'KI-Tool (z.B. ChatGPT)': '🤖', 'Blog / Forum': '💬'
+  };
+  const bgs = {
+    'Bildungsportal':'#E6F1FB','Nachrichtenmedium':'#EAF3DE','Lexikon / Enzyklopädie':'#EAF3DE',
+    'Dokumentarfilm':'#FAEEDA','Zeitzeugen-Interview':'#FAEEDA','Wikipedia':'#F1EFE8',
+    'KI-Tool (z.B. ChatGPT)':'#FEECEC','Blog / Forum':'#FEECEC'
+  };
+  document.getElementById('src-list').innerHTML = state.quellen.map((s, i) => `
+    <div class="src-item">
+      <div class="src-icon" style="background:${bgs[s.type]||'var(--c-bg)'};">${icons[s.type]||'📄'}</div>
+      <div style="flex:1;">
+        <div style="font-size:13px;font-weight:600;color:var(--c-text);">${escHtml(s.name)}</div>
+        <div style="font-size:11px;color:var(--c-muted);margin-top:2px;">${s.type} · ${s.who}</div>
+      </div>
+      <button class="lq-del" onclick="deleteSrc(${i})">×</button>
+    </div>`).join('');
+}
+
+function deleteSrc(i) {
+  state.quellen.splice(i, 1);
+  renderSrcList();
+  if (state.quellen.length < 2) document.getElementById('btn-to-quiz').disabled = true;
+}
+
+/* ── QUIZ ── */
+function renderQuiz() {
+  const q = QUIZ[state.quizQ];
+  const c = document.getElementById('quiz-container');
+  if (!q) { finishQuiz(); return; }
+  const pct = Math.round((state.quizQ / QUIZ.length) * 100);
+  c.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <span style="font-size:12px;color:var(--c-muted);font-weight:600;">Frage ${state.quizQ + 1} von ${QUIZ.length}</span>
+      <span style="font-size:12px;color:var(--c-muted);">${state.quizScore} richtig</span>
+    </div>
+    <div class="score-wrap"><div class="score-bar" style="width:${pct}%;background:var(--c-cyan);"></div></div>
+    <div class="card" style="margin:16px 0 12px;">
+      <p style="font-size:15px;font-weight:600;color:var(--c-text);line-height:1.5;">${q.q}</p>
+    </div>
+    ${q.opts.map((o, i) => `<button class="quiz-opt" onclick="answerQuiz(${i})">${escHtml(o)}</button>`).join('')}
+    <div id="quiz-explain" style="display:none;"></div>`;
+}
+
+function answerQuiz(idx) {
+  const q = QUIZ[state.quizQ];
+  const opts = document.querySelectorAll('.quiz-opt');
+  opts.forEach(o => o.disabled = true);
+  const ok = idx === q.correct;
+  opts[idx].classList.add(ok ? 'correct' : 'wrong');
+  if (!ok) opts[q.correct].classList.add('correct');
+  if (ok) state.quizScore++;
+  const ex = document.getElementById('quiz-explain');
+  ex.style.display = 'block';
+  ex.className = 'feedback ' + (ok ? 'good' : 'warn');
+  const more = state.quizQ < QUIZ.length - 1;
+  ex.innerHTML = (ok ? '✅ Richtig! ' : '⚠️ ') + escHtml(q.explain) +
+    `<div style="margin-top:12px;text-align:right;">
+      <button class="btn primary" onclick="nextQuiz()">${more ? 'Nächste Frage →' : 'Auswertung ansehen →'}</button>
+    </div>`;
+}
+
+function nextQuiz() {
+  state.quizQ++;
+  renderQuiz();
+}
+
+function finishQuiz() {
+  const pct = Math.round((state.quizScore / QUIZ.length) * 100);
+  const stars = pct >= 80 ? '★★★' : pct >= 60 ? '★★☆' : '★☆☆';
+  const barColor = pct >= 80 ? '#27AE60' : pct >= 60 ? '#F4A261' : '#E74C3C';
+  const msg = pct >= 80
+    ? 'Ausgezeichnet! Du hast die Konzepte sehr gut verstanden.'
+    : pct >= 60
+    ? 'Gut! Wiederhole nochmals die Grundlagen zu Leitfragen und Quellenarbeit.'
+    : 'Schau nochmals ins Dossier – du schaffst das!';
+  document.getElementById('quiz-container').innerHTML = `
+    <div class="card" style="text-align:center;padding:32px 24px;">
+      <div class="stars" style="color:#F4A261;">${stars}</div>
+      <div style="font-size:40px;font-weight:800;margin:12px 0 4px;color:var(--c-text);">${state.quizScore}<span style="font-size:20px;color:var(--c-muted);">/${QUIZ.length}</span></div>
+      <div style="font-size:14px;color:var(--c-muted);margin-bottom:14px;">${pct}% richtig</div>
+      <div class="score-wrap" style="max-width:240px;margin:0 auto 20px;">
+        <div class="score-bar" style="width:${pct}%;background:${barColor};"></div>
+      </div>
+      <p style="font-size:14px;color:var(--c-muted);">${msg}</p>
+      <div class="btn-row" style="justify-content:center;margin-top:20px;">
+        <button class="btn primary" onclick="goTo('fazit'); document.getElementById('nav-fazit').disabled=false; renderFazit();">Zum Fazit →</button>
+      </div>
+    </div>`;
+  document.getElementById('nav-fazit').disabled = false;
+  markDone('quiz');
+}
+
+/* ── FAZIT ── */
+function renderFazit() {
+  const pct = Math.round((state.quizScore / QUIZ.length) * 100);
+  const badgeCls = pct >= 80 ? 'badge-green' : pct >= 60 ? 'badge-orange' : 'badge-red';
+  document.getElementById('fazit-content').innerHTML = `
+    <div class="card" style="margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:13px;font-weight:600;color:var(--c-muted);">Thema</span>
+        <span class="badge badge-blue">${escHtml(state.thema)}</span>
+      </div>
+      <hr>
+      <h3 style="margin-bottom:10px;">Meine Leitfragen (${state.leitfragen.length})</h3>
+      ${state.leitfragen.map((q, i) => `
+        <div class="lq-item">
+          <div class="lq-num">${i + 1}</div>
+          <div class="lq-text">${escHtml(q)}</div>
+        </div>`).join('')}
+      <hr>
+      <h3 style="margin-bottom:10px;">Verwendete Quellen (${state.quellen.length})</h3>
+      ${state.quellen.map(s => `
+        <div class="src-item">
+          <div style="flex:1;">
+            <div style="font-size:13px;font-weight:600;color:var(--c-text);">${escHtml(s.name)}</div>
+            <div style="font-size:11px;color:var(--c-muted);">${s.type}</div>
+          </div>
+        </div>`).join('')}
+      <hr>
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:13px;font-weight:600;color:var(--c-muted);">Quiz-Resultat</span>
+        <span class="badge ${badgeCls}">${state.quizScore}/${QUIZ.length} (${pct}%)</span>
+      </div>
+    </div>
+    <div class="info-box" style="margin-bottom:16px;">
+      <strong>Nächster Schritt:</strong> Nutze deine Leitfragen als Gliederung für dein Referat. 
+      Jede Frage = ein Abschnitt. Beantworte jede Frage mit Informationen aus deinen Quellen.
+    </div>
+    <div class="btn-row" style="justify-content:center;">
+      <button class="btn" onclick="resetAll()">🔄 Neu starten</button>
+      <button class="btn" onclick="drucken()">🖨️ Drucken / Speichern</button>
+    </div>`;
+  markDone('fazit');
+}
+
+function drucken() { window.print(); }
+
+function resetAll() {
+  state.thema = ''; state.leitfragen = []; state.quellen = [];
+  state.quizScore = 0; state.quizQ = 0;
+  document.getElementById('lq-list').innerHTML = '';
+  document.getElementById('src-list').innerHTML = '';
+  document.getElementById('thema-preview').style.display = 'none';
+  document.getElementById('thema-custom').value = '';
+  document.querySelectorAll('.tag').forEach(t => t.classList.remove('selected'));
+  document.getElementById('btn-thema').disabled = true;
+  document.getElementById('btn-to-quellen').disabled = true;
+  document.getElementById('btn-to-quiz').disabled = true;
+  document.getElementById('btn-add-lq').disabled = false;
+  ['leitfragen','quellen','quiz','fazit'].forEach(id => {
+    const btn = document.getElementById('nav-' + id);
+    btn.disabled = true;
+    btn.classList.remove('done','active');
+    const dot = document.getElementById('dot-' + id);
+    dot.textContent = id === 'leitfragen' ? '2' : id === 'quellen' ? '3' : id === 'quiz' ? '4' : '5';
+  });
+  updateLQSteps();
+  showScreen('thema');
+}
+
+function escHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+</script>
+</body>
+</html>
