@@ -384,16 +384,18 @@
     <div class="card">
       <h3 style="margin-bottom:10px;">Themen aus dem Kalten Krieg</h3>
       <div class="tag-row" id="thema-tags">
-        <span class="tag" onclick="selectThema(this,'Vietnamkrieg')">Vietnamkrieg</span>
-        <span class="tag" onclick="selectThema(this,'Koreakrieg')">Koreakrieg</span>
+        <span class="tag" onclick="selectThema(this,'Ungarnaufstand')">Ungarnaufstand</span>
         <span class="tag" onclick="selectThema(this,'Kubakrise')">Kubakrise</span>
-        <span class="tag" onclick="selectThema(this,'Berliner Mauer')">Berliner Mauer</span>
-        <span class="tag" onclick="selectThema(this,'Wettrüsten und Atomwaffen')">Wettrüsten / Atomwaffen</span>
-        <span class="tag" onclick="selectThema(this,'Marshall-Plan')">Marshall-Plan</span>
-        <span class="tag" onclick="selectThema(this,'Sputnik und Weltraumrennen')">Sputnik / Weltraumrennen</span>
-        <span class="tag" onclick="selectThema(this,'Kalter Krieg in der Schweiz')">Kalter Krieg in der Schweiz</span>
-        <span class="tag" onclick="selectThema(this,'NATO und Warschauer Pakt')">NATO und Warschauer Pakt</span>
-        <span class="tag" onclick="selectThema(this,'CIA-Operationen im Kalten Krieg')">CIA-Operationen</span>
+        <span class="tag" onclick="selectThema(this,'Vietnamkrieg')">Vietnamkrieg</span>
+        <span class="tag" onclick="selectThema(this,'Dekolonisation und der lange Krieg im Kongo')">Dekolonisation / Kongo</span>
+        <span class="tag" onclick="selectThema(this,'Der Nahostkonflikt (Israel – Palästina)')">Nahostkonflikt</span>
+        <span class="tag" onclick="selectThema(this,'Die Jugoslawienkriege')">Jugoslawienkriege</span>
+        <span class="tag" onclick="selectThema(this,'Der Koreakrieg')">Koreakrieg</span>
+        <span class="tag" onclick="selectThema(this,'RAF – Rote Armee-Fraktion')">RAF</span>
+        <span class="tag" onclick="selectThema(this,'Stasi – Leben in der DDR')">Stasi / DDR</span>
+        <span class="tag" onclick="selectThema(this,'Glasnost und Perestroika')">Glasnost und Perestroika</span>
+        <span class="tag" onclick="selectThema(this,'Wettlauf im All')">Wettlauf im All</span>
+        <span class="tag" onclick="selectThema(this,'Die Schweiz im Kalten Krieg')">Schweiz im Kalten Krieg</span>
       </div>
     </div>
 
@@ -458,7 +460,7 @@
 
     <div class="card">
       <label>Meine Leitfrage <span id="lq-counter" style="color:var(--c-cyan);font-weight:700;">#1</span>:</label>
-      <textarea id="lq-input" rows="2" placeholder="z.B. «Warum griffen die USA militärisch in Vietnam ein?»"></textarea>
+      <textarea id="lq-input" rows="2" placeholder="z.B. «Warum kam es zu diesem Ereignis – und was waren die Folgen?»"></textarea>
       <div class="btn-row" style="margin-top:12px;">
         <button class="btn" id="btn-feedback-lq" onclick="feedbackLeitfrage()">
           <span class="spin" id="spin-lq" style="display:none;"></span> KI-Feedback
@@ -595,8 +597,8 @@ const QUIZ = [
   {
     q: 'Welche der folgenden Fragen ist eine gute Leitfrage?',
     opts: [
-      'Hat der Vietnamkrieg stattgefunden?',
-      'Welche Interessen verfolgten die USA im Vietnamkrieg – und weshalb scheiterten sie?',
+      'Hat das Ereignis wirklich stattgefunden?',
+      'Welche Interessen verfolgten die beteiligten Parteien – und weshalb scheiterten Verhandlungen?',
       'Wer hat den Kalten Krieg gewonnen?',
       'Gab es Spione im Kalten Krieg?'
     ],
@@ -718,35 +720,40 @@ async function feedbackLeitfrage() {
   const box = document.getElementById('lq-feedback');
   box.style.display = 'block';
   box.className = 'feedback loading';
-  box.textContent = 'KI analysiert deine Leitfrage…';
-  const prompt = `Du bist ein Geschichtslehrer in der Schweiz (3. Sekundarstufe, Oberstufe).
-Beurteile diese Leitfrage zum Thema "${state.thema}":
-"${q}"
-Prüfe kurz: Ist sie offen (nicht Ja/Nein)? Bedeutsam? Beantwortbar mit Quellen?
-Gib direktes, konstruktives Feedback auf Deutsch. Beginne mit ✅ wenn gut, ⚠️ wenn verbesserbar, ❌ wenn schwach.
-Max. 55 Wörter. Wenn nicht gut: Schreib einen konkreten Verbesserungsvorschlag.`;
-  try {
-    const r = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: 'claude-sonnet-4-20250514',
-        max_tokens: 1000,
-        messages: [{ role: 'user', content: prompt }]
-      })
-    });
-    const d = await r.json();
-    const txt = d.content?.[0]?.text || 'Kein Feedback erhalten.';
-    const cls = txt.startsWith('✅') ? 'good' : txt.startsWith('⚠️') ? 'warn' : 'bad';
-    box.className = 'feedback ' + cls;
-    box.textContent = txt;
-  } catch(e) {
-    box.className = 'feedback warn';
-    box.textContent = '⚠️ Feedback konnte nicht geladen werden. Bitte Internetverbindung prüfen.';
-  } finally {
-    spin.style.display = 'none';
-    btn.disabled = false;
+  box.textContent = 'Leitfrage wird analysiert…';
+
+  // Simulate brief analysis delay
+  await new Promise(r => setTimeout(r, 600));
+
+  const lower = q.toLowerCase();
+  // Check for yes/no questions
+  const isYesNo = /^(hat |gab es |ist |war |haben |waren |wurde |wurde |gibt es |existiert )/.test(lower) && !/ (wann|wo|wie|warum|weshalb|wer|was|welche|inwiefern)/.test(lower);
+  const hasWWord = /\b(wann|wo|wie|warum|weshalb|wer|was|welche|inwiefern|wieso|wozu)\b/.test(lower);
+  const hasThema = state.thema && lower.includes(state.thema.toLowerCase().split(' ')[0]);
+  const tooShort = q.trim().split(' ').length < 5;
+  const hasCombined = (lower.match(/\b(und|oder|weshalb|warum|wie)\b/g) || []).length >= 2;
+
+  let cls, txt;
+  if (tooShort) {
+    cls = 'bad';
+    txt = '❌ Die Frage ist zu kurz und zu vage. Eine Leitfrage braucht einen klaren Fokus. Versuch es z.B. so: «Welche Ursachen führten zu diesem Ereignis – und was waren die wichtigsten Folgen?»';
+  } else if (isYesNo) {
+    cls = 'bad';
+    txt = '❌ Das ist eine Ja/Nein-Frage – sie eignet sich nicht als Leitfrage. Formuliere sie offen: Statt «Gab es …?» besser «Welche Rolle spielte … – und weshalb?»';
+  } else if (!hasWWord) {
+    cls = 'warn';
+    txt = '⚠️ Die Frage enthält kein klares W-Wort (Wer, Was, Warum, Wie, …). Prüfe, ob sie wirklich offen ist und zum Nachdenken einlädt. Ein Verbesserungsvorschlag: Beginne mit «Weshalb» oder «Welche Folgen hatte …»';
+  } else if (hasCombined) {
+    cls = 'good';
+    txt = '✅ Sehr gute Leitfrage! Sie ist offen, kombiniert mehrere Aspekte und lässt sich nicht mit Ja/Nein beantworten. Gut geeignet als Grundlage für dein Referat.';
+  } else {
+    cls = 'good';
+    txt = '✅ Gute Leitfrage! Sie ist offen und inhaltlich bedeutsam. Tipp: Verknüpfe sie mit einer zweiten W-Frage (z.B. «… – und was waren die Folgen?»), um noch mehr Tiefe zu erreichen.';
   }
+  box.className = 'feedback ' + cls;
+  box.textContent = txt;
+  spin.style.display = 'none';
+  btn.disabled = false;
 }
 
 function addLeitfrage() {
@@ -807,32 +814,29 @@ async function bewerteSrc() {
   box.style.display = 'block';
   box.className = 'feedback loading';
   box.textContent = 'Quelle wird bewertet…';
-  const prompt = `Du bist ein Geschichtslehrer (3. Sek, Schweiz).
-Beurteile diese Quelle für ein Referat zum Thema "${state.thema}":
-Quelle: "${name}", Typ: ${type}, Wer steht dahinter: ${who}, Ziel: ${goal}.
-2 kurze Sätze auf Deutsch: Eignung + was zu beachten ist.
-Beginne mit ✅ wenn geeignet, ⚠️ wenn Vorsicht, ❌ wenn ungeeignet. Max. 50 Wörter.`;
-  try {
-    const r = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: 'claude-sonnet-4-20250514',
-        max_tokens: 1000,
-        messages: [{ role: 'user', content: prompt }]
-      })
-    });
-    const d = await r.json();
-    const txt = d.content?.[0]?.text || '';
-    const cls = txt.startsWith('✅') ? 'good' : txt.startsWith('⚠️') ? 'warn' : 'bad';
-    box.className = 'feedback ' + cls;
-    box.textContent = txt;
-  } catch(e) {
-    box.className = 'feedback warn';
-    box.textContent = '⚠️ Bewertung nicht verfügbar. Bitte Internetverbindung prüfen.';
-  } finally {
-    spin.style.display = 'none';
-  }
+
+  await new Promise(r => setTimeout(r, 500));
+
+  const RATINGS = {
+    'Bildungsportal':          { cls: 'good', txt: '✅ Bildungsportale sind sehr gut geeignet. Sie werden von Fachleuten betreut und sind auf Verlässlichkeit ausgelegt. Ideal als Hauptquelle.' },
+    'Nachrichtenmedium':       { cls: 'good', txt: '✅ Nachrichtenmedien sind grundsätzlich geeignet, besonders SRF, NZZ oder BBC. Prüfe Datum und ob es sich um Berichterstattung oder Meinung handelt.' },
+    'Lexikon / Enzyklopädie':  { cls: 'good', txt: '✅ Lexika und Enzyklopädien sind sehr verlässlich. Britannica oder Brockhaus haben klare Autorenschaft und werden regelmässig geprüft.' },
+    'Dokumentarfilm':          { cls: 'good', txt: '✅ Dokumentarfilme können sehr gut sein – besonders von Arte, SRF oder ZDF. Prüfe immer, wer den Film produziert hat.' },
+    'Zeitzeugen-Interview':    { cls: 'warn', txt: '⚠️ Zeitzeugenberichte sind wertvoll, aber subjektiv. Nutze sie als Ergänzung, nicht als einzige Quelle. Vergleiche immer mit einer sachlichen Quelle.' },
+    'Wikipedia':               { cls: 'warn', txt: '⚠️ Wikipedia ist ein guter Einstieg, aber nicht als einzige Quelle akzeptabel. Prüfe immer die verlinkten Belege im Artikel und suche eine zweite, geprüfte Quelle.' },
+    'KI-Tool (z.B. ChatGPT)':  { cls: 'bad',  txt: '❌ KI-Tools sind keine verlässlichen Quellen für historische Fakten. Sie können Informationen erfinden. Nutze stattdessen Bildungsportale oder Lexika.' },
+    'Blog / Forum':            { cls: 'bad',  txt: '❌ Blogs und Foren haben keine redaktionelle Prüfung. Ohne klare Autorenschaft und Quellenangaben sind sie als Quelle nicht geeignet.' },
+  };
+  const rating = RATINGS[type] || { cls: 'warn', txt: '⚠️ Prüfe diese Quelle sorgfältig: Wer steht dahinter? Gibt es ein Impressum? Werden Quellen angegeben?' };
+
+  // Extra warning for anonymous authorship
+  let extra = '';
+  if (who === 'Privatperson / anonym' || who === 'KI / unklar') extra = ' Achtung: Keine klare Autorenschaft – besonders kritisch prüfen.';
+  if (goal === 'Propaganda') extra = ' Achtung: Propagandaquellen können historisch interessant sein, müssen aber als solche im Referat gekennzeichnet werden.';
+
+  box.className = 'feedback ' + rating.cls;
+  box.textContent = rating.txt + extra;
+  spin.style.display = 'none';
 }
 
 function addSrc() {
